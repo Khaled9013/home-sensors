@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Welcome, {{ current_user.username }}</h1>
+</div>
+<div class="panel empty">
+  {% if current_user.is_admin %}
+    <p>No sub-apps are installed yet. Drop a package under <span class="mono">app/apps/</span> and restart to add one.</p>
+    <p><a class="btn btn-primary" href="/users">Manage users</a></p>
+  {% else %}
+    <p>You don't have access to any apps yet. Ask an administrator to grant you access.</p>
+  {% endif %}
+</div>
+{% endblock %}

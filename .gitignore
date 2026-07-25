@@ -1,0 +1,40 @@
+# Old files kept locally, not part of the project
+unused/
+sketch_jun18a/legacy/
+
+# Signal analysis: the raw logic-analyser recordings and the tools that read
+# them. The finished signal files in ac_signals/ are what the project uses.
+analyzer captured data/
+analyzer.py
+recorder.py
+sender.py
+rebuild_signals.py
+*.sal
+
+# Database, created on first run
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Arduino build output
+build/
+*.bin
+*.elf
+*.hex
+
+# Editors and OS
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Notes to myself
+CLAUDE.md

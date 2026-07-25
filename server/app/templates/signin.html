@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">◈</div>
+    <h1>Home Sensors</h1>
+    <p class="subtitle">Sign in to continue.</p>
+
+    {% if err %}
+      <div class="alert alert-error">{{ err }}</div>
+    {% endif %}
+
+    <form method="post" action="/signin">
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label class="check">
+          <input type="checkbox" name="remember" value="true">
+          Remember me for 30 days
+        </label>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+    </form>
+
+    <p class="subtitle" style="margin-top:18px; font-size:.85rem;">
+      First-run login: <span class="mono">admin</span> / <span class="mono">admin123</span>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Home Sensors{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Home Sensors</h1>
+    <p class="subtitle">Discovered nodes — live temperature &amp; humidity, and AC remote commands.</p>
+  </div>
+  <button id="scan-btn" class="btn btn-primary">Scan now</button>
+</div>
+
+<div id="alert-slot"></div>
+
+{# Shown until ir_sender.js redraws these cards. Keep the two in step. #}
+<div id="device-grid" class="grid">
+  {% if devices %}
+    {% for d in devices %}
+    <div class="panel device-box" data-esp-id="{{ d.esp_id }}">
+      <div class="row">
+        <span class="dot {{ 'dot-online' if d.online else 'dot-offline' }}"></span>
+        <strong class="device-name" title="Click to rename">{{ d.name }}</strong>
+        <span class="spacer"></span>
+        <span class="mono muted">{{ d.esp_id_hex }}</span>
+      </div>
+      <div class="muted device-type" style="margin-top:8px;" title="Device type {{ d.device_type_hex }}">
+        {{ d.device_type_icon }} {{ d.device_type_name }}
+      </div>
+      <div class="muted device-ip" style="margin-top:6px;">IP: <span class="mono">{{ d.ip or "unknown" }}</span></div>
+      <div class="muted device-runtime">Runtime: {{ d.runtime_display }}</div>
+      {% if d.climate %}
+      <div class="climate {{ 'climate-stale' if d.climate.stale else '' }}">
+        <span class="climate-value">{{ d.climate.display }}</span>
+        {% if d.climate.age_display %}<span class="climate-age">{{ d.climate.age_display }}</span>{% endif %}
+        {% if not d.climate.ok and d.climate.status_name %}
+          <span class="climate-warn">Sensor: {{ d.climate.status_name }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+      <div class="row" style="margin-top:14px;">
+        <button class="btn btn-sm btn-ghost device-open">Open</button>
+        <button class="btn btn-sm btn-ghost device-rename">Rename</button>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">No devices yet &mdash; press Scan now and power on a node.</div>
+  {% endif %}
+</div>
+
+<div id="modal-backdrop" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-title">Device</h2>
+      <button class="modal-close" id="modal-close-btn" type="button">&times;</button>
+    </div>
+    <div class="modal-body stack" id="modal-body">
+      <!-- filled in by ir_sender.js -->
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/ir_sender.js"></script>
+{% endblock %}

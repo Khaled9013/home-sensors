@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home Sensors{% endblock %} · Home Sensors</title>
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌡️</text></svg>">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% if current_user %}
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">◈</span>
+        <span class="brand-name">Home&nbsp;Sensors</span>
+      </a>
+      <nav class="tabs">
+        {% for app in nav_apps %}
+          <a class="tab {% if app.active %}tab-active{% endif %}" href="{{ app.url_prefix }}">
+            <span class="tab-icon">{{ app.icon }}</span>{{ app.name }}
+          </a>
+        {% endfor %}
+      </nav>
+      <div class="topbar-right">
+        {% if current_user.is_admin %}
+          <a class="tab {% if active_slug == '__users__' %}tab-active{% endif %}" href="/users">
+            <span class="tab-icon">⚙</span>Users
+          </a>
+        {% endif %}
+        <span class="who">{{ current_user.username }}</span>
+        <form method="post" action="/signout" class="inline">
+          <button class="btn btn-ghost" type="submit">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </header>
+{% endif %}
+
+  <main class="page {% block page_class %}{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

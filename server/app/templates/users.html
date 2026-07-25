@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>User management</h1>
+</div>
+
+{% if msg %}<div class="alert alert-ok">{{ msg }}</div>{% endif %}
+{% if err %}<div class="alert alert-error">{{ err }}</div>{% endif %}
+
+<div class="stack">
+  <div class="panel">
+    <h2>Add user</h2>
+    <form method="post" action="/users/add" class="row" style="align-items:flex-end;">
+      <div class="field" style="margin-bottom:0; min-width:180px;">
+        <label for="add-username">Username</label>
+        <input type="text" id="add-username" name="username" required>
+      </div>
+      <div class="field" style="margin-bottom:0; min-width:180px;">
+        <label for="add-password">Password</label>
+        <input type="password" id="add-password" name="password" required minlength="6">
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label class="check">
+          <input type="checkbox" name="is_admin" value="true">
+          Admin
+        </label>
+      </div>
+      <button class="btn btn-primary" type="submit">Add user</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Users</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Role</th>
+            <th>App access</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in users %}
+          {% set u = entry.row %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>
+              {% if u.is_admin %}
+                <span class="badge badge-admin">Admin</span>
+              {% else %}
+                <span class="badge badge-muted">User</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.is_admin %}
+                <span class="muted">all apps</span>
+              {% elif not apps %}
+                <span class="muted">no apps installed</span>
+              {% else %}
+                <div class="row">
+                  {% for a in apps %}
+                    {% if a.slug in entry.granted %}
+                      <form method="post" action="/users/access" class="inline">
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <input type="hidden" name="slug" value="{{ a.slug }}">
+                        <input type="hidden" name="action" value="revoke">
+                        <button class="btn btn-sm btn-primary" type="submit" title="Click to revoke">{{ a.name }}</button>
+                      </form>
+                    {% else %}
+                      <form method="post" action="/users/access" class="inline">
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <input type="hidden" name="slug" value="{{ a.slug }}">
+                        <input type="hidden" name="action" value="grant">
+                        <button class="btn btn-sm btn-ghost" type="submit" title="Click to grant">{{ a.name }}</button>
+                      </form>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.id == current_user.id or (u.is_admin and admin_count <= 1) %}
+                <button class="btn btn-sm btn-danger" type="button" disabled>Delete</button>
+              {% else %}
+                <form method="post" action="/users/delete" class="inline" data-confirm="Delete user '{{ u.username }}'?">
+                  <input type="hidden" name="user_id" value="{{ u.id }}">
+                  <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/app.js"></script>{% endblock %}
